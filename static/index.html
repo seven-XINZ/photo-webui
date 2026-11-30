@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>视频照片提取器</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>视频照片提取器</h1>
+    <span class="sub">上传 / 选片 · 抽帧去重 · 按视频分目录存储 · 预览 / 打包 / 批量管理</span>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h2>目录内待处理视频</h2>
+      <ul id="inbox-list" class="video-list">
+        <li class="empty">目录为空</li>
+      </ul>
+
+      <h2>历史视频</h2>
+      <input id="history-search" class="search-input" type="text" placeholder="搜索历史视频…" />
+      <ul id="video-list" class="video-list">
+        <li class="empty">暂无记录</li>
+      </ul>
+
+      <div id="stats-bar" class="stats-bar"></div>
+    </aside>
+
+    <section class="content">
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="file-input" accept="video/*" hidden />
+        <div class="dz-icon">🎬</div>
+        <p class="dz-title">拖拽视频到此处，或点击选择文件</p>
+        <p class="dz-hint">也可处理左侧目录内已有视频 · 支持 MP4 / MOV / AVI / MKV / WebM</p>
+        <input id="video-name" class="name-input" type="text" maxlength="80"
+               placeholder="视频名称（留空用原文件名；该名称同时作为保存目录名）" />
+        <button id="pick-btn" class="btn">选择并上传</button>
+
+        <div class="params-panel">
+          <label class="param">
+            <span>抽帧帧率</span>
+            <select id="param-fps">
+              <option value="2">2 fps（省帧）</option>
+              <option value="3">3 fps</option>
+              <option value="4" selected>4 fps（推荐）</option>
+              <option value="6">6 fps（密集）</option>
+              <option value="8">8 fps（最密）</option>
+            </select>
+          </label>
+          <label class="param">
+            <span>去重严格度 <b id="param-hash-val">16</b></span>
+            <input id="param-hash" type="range" min="0" max="32" step="1" value="16" />
+          </label>
+          <label class="param">
+            <span>清晰度门槛 <b id="param-blur-val">40</b></span>
+            <input id="param-blur" type="range" min="0" max="120" step="5" value="40" />
+          </label>
+        </div>
+        <p id="status" class="status"></p>
+        <div id="progress-wrap" class="progress-wrap hidden"><div id="progress-bar"></div></div>
+      </div>
+
+      <div id="gallery-panel" class="gallery-panel hidden">
+        <div class="gallery-head">
+          <div>
+            <h2 id="gallery-title">照片预览</h2>
+            <p id="gallery-meta" class="meta"></p>
+            <p id="gallery-info" class="meta dim"></p>
+          </div>
+          <span id="gallery-dir" class="dir-badge"></span>
+        </div>
+
+        <div class="toolbar">
+          <select id="sort-select" class="select">
+            <option value="time">按时间顺序</option>
+            <option value="blur-desc">清晰度 高 → 低</option>
+            <option value="blur-asc">清晰度 低 → 高</option>
+          </select>
+          <label class="param inline">
+            <span>最低清晰 <b id="blur-floor-val">0</b></span>
+            <input id="blur-floor" type="range" min="0" max="120" step="5" value="0" />
+          </label>
+          <button id="btn-density" class="btn small ghost" title="切换网格密度">紧凑/宽松</button>
+          <button id="btn-group" class="btn small ghost" title="按时间段分组展示">时间分组</button>
+          <span class="toolbar-spacer"></span>
+          <button id="btn-select-mode" class="btn small ghost">多选</button>
+          <button id="btn-zip" class="btn small">打包本视频</button>
+          <button id="btn-zip-all" class="btn small ghost">打包全部</button>
+          <button id="btn-csv" class="btn small ghost">导出清单 CSV</button>
+        </div>
+
+        <div id="batch-bar" class="batch-bar hidden">
+          <span id="batch-count">已选 0 张</span>
+          <button id="btn-batch-zip" class="btn small">打包选中</button>
+          <button id="btn-batch-del" class="btn small danger">删除选中</button>
+          <span class="toolbar-spacer"></span>
+          <label class="check"><input id="zip-with-video" type="checkbox" /> 打包含源视频</label>
+        </div>
+
+        <div id="source-wrap" class="source-wrap hidden">
+          <video id="source-video" controls preload="metadata"></video>
+        </div>
+        <div id="gallery" class="gallery"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 xinz · 视频照片提取器</span>
+    <span class="footer-note">仅供合法合规使用，禁止用于任何非法用途；因不当使用产生的一切后果由使用者自行承担。</span>
+  </footer>
+
+  <div id="lightbox" class="lightbox hidden">
+    <button id="lb-close" class="lb-close">×</button>
+    <button id="lb-prev" class="lb-nav">‹</button>
+    <button id="lb-next" class="lb-nav">›</button>
+    <img id="lb-img" alt="预览大图" />
+    <div id="lb-caption" class="lb-caption"></div>
+    <button id="lb-download" class="lb-download">⬇ 下载原图</button>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

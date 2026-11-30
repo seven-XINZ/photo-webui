@@ -1,0 +1,8 @@
+data/
+__pycache__/
+.git/
+.gitignore
+*.zip
+*.tmp
+*.tmp.jpg
+.DS_Store
