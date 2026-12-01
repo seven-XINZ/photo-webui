@@ -88,13 +88,6 @@ docker run -d --name photo-webui \
 > 因此保持**单 worker**：多 worker 之间内存不共享，会出现「任务入队在 A 进程、轮询在 B 进程查不到」。
 > 后台抽帧由独立 worker 线程串行处理，HTTP 请求由 gthread 线程池并发响应；若要水平多副本，需先把队列 / 状态迁到 Redis 或数据库。
 
-### 本次服务器部署记录（xinz.fun）
-
-- 应用目录：`/vol1/1000/docker/1panel/apps/photo-webui/`，源码与 `data/` 持久化数据均在此；
-- 容器：`photo-webui`，`--restart unless-stopped`，端口 `8000:8000`，挂载 `.../photo-webui/data:/app/data`；
-- 对外访问经反向代理：`https://qt.xinz.fun:4443/`（8000 端口仅在本机 / 内网监听，未对公网直接暴露）；
-- 部署前已盘点现有容器端口（80/443/8080/3002/5244/8088/8089/8090 等已占用），选用空闲的 8000，无冲突。
-
 ## HTTP 接口
 
 | 方法 | 路径 | 说明 |
